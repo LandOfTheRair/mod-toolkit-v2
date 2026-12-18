@@ -62,6 +62,16 @@ export async function watchMaps(sendToUI: SendToUI) {
   });
 }
 
+function readModFile(sendToUI: SendToUI, file: string): any | undefined {
+  try {
+    return fs.readJSONSync(file);
+  } catch (e) {
+    mainError(e);
+    sendToUI('notify', { type: 'error', text: `Could not read ${file}!` });
+    return undefined;
+  }
+}
+
 export function setupIPC(sendToUI: SendToUI) {
   watchMaps(sendToUI);
 
@@ -202,8 +212,13 @@ export function setupIPC(sendToUI: SendToUI) {
     const json = data.json;
     if (!json) return;
 
-    const jsonData = handlers.loadJSON(json);
-    sendToUI('json', { name: json, data: jsonData });
+    try {
+      const jsonData = handlers.loadJSON(json);
+      sendToUI('json', { name: json, data: jsonData });
+    } catch (e: any) {
+      mainError(e);
+      sendToUI('notify', { type: 'error', text: e.message });
+    }
   });
 
   ipcMain.on('BACKUP_MOD', async (e: any, mod: any) => {
@@ -312,9 +327,10 @@ export function setupIPC(sendToUI: SendToUI) {
     if (!res) return;
 
     const file = res[0];
-    const json = fs.readJSONSync(file);
+    const json = readModFile(sendToUI, file);
+    if (!json) return;
 
-    const shouldImport = !!json.meta._backup;
+    const shouldImport = !!json.meta?._backup;
 
     if (shouldImport) {
       sendToUI('importmod', json);
@@ -340,7 +356,8 @@ export function setupIPC(sendToUI: SendToUI) {
     if (!res) return;
 
     const file = res[0];
-    const json = fs.readJSONSync(file);
+    const json = readModFile(sendToUI, file);
+    if (!json) return;
 
     sendToUI('loadmodfordiffing', json);
   });
@@ -360,7 +377,8 @@ export function setupIPC(sendToUI: SendToUI) {
     if (!res) return;
 
     const file = res[0];
-    const json = fs.readJSONSync(file);
+    const json = readModFile(sendToUI, file);
+    if (!json) return;
 
     sendToUI('importpartialmod', json);
 
