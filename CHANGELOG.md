@@ -1,3 +1,10 @@
+## <small>1.11.1 (2026-12-18)</small>
+
+* add missing modules ([8245b8a](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/8245b8a))
+* fix modules ([26298f1](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/26298f1))
+
+
+
 ## 1.11.0 (2026-12-18)
 
 * clean up double-listeners ([29de0f6](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/29de0f6))
@@ -8,8 +15,10 @@
 * fix propagates not updating the mod properly ([69df2a4](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/69df2a4))
 * fix renaming things in custom maps ([b4e7211](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/b4e7211))
 * improve loading process for resources ([e6c2965](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/e6c2965))
+* Release Minor 1.11.0 ([a533933](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/a533933))
 * remove dead code ([cce82a4](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/cce82a4))
 * save mods in idb instead of localstorage ([d9eb6a5](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/d9eb6a5))
+* Sync version ([52c009c](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/52c009c))
 * update node versions ([cd92b51](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/cd92b51))
 
 
