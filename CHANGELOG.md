@@ -1,6 +1,24 @@
+## 1.11.0 (2026-12-18)
+
+* clean up double-listeners ([29de0f6](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/29de0f6))
+* clean up old mods better ([e5176de](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/e5176de))
+* fix loading tiled for users with spaces in their name ([b6b0f00](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/b6b0f00))
+* fix mod file loading ([a7f71a2](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/a7f71a2))
+* fix package-lock ([2537e35](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/2537e35))
+* fix propagates not updating the mod properly ([69df2a4](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/69df2a4))
+* fix renaming things in custom maps ([b4e7211](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/b4e7211))
+* improve loading process for resources ([e6c2965](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/e6c2965))
+* remove dead code ([cce82a4](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/cce82a4))
+* save mods in idb instead of localstorage ([d9eb6a5](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/d9eb6a5))
+* update node versions ([cd92b51](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/cd92b51))
+
+
+
 ## <small>1.10.27 (2025-11-07)</small>
 
 * add gold cost to trinkets ([c4ca110](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/c4ca110))
+* Release Patch 1.10.27 ([dac7dc7](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/dac7dc7))
+* Sync version ([14eb1b0](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/14eb1b0))
 
 
 
