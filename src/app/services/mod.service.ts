@@ -22,6 +22,7 @@ import {
   generateTraitScrolls,
 } from '../helpers/autocontent';
 import { ensureIds } from '../helpers/import';
+import { getPreloadedMod, storeMod } from '../helpers/mod-storage';
 import { NotifyService } from './notify.service';
 import { SettingsService } from './settings.service';
 
@@ -104,7 +105,14 @@ export class ModService {
   });
 
   constructor() {
-    const oldModData: IModKit = this.localStorage.retrieve('mod');
+    // localStorage holds the pre-IndexedDB mod, or a newer one if an IndexedDB write failed
+    const storedMod = getPreloadedMod();
+    const legacyMod: IModKit | undefined = this.localStorage.retrieve('mod');
+    const oldModData =
+      legacyMod &&
+      (!storedMod || legacyMod.meta.savedAt > storedMod.meta.savedAt)
+        ? legacyMod
+        : storedMod;
     if (oldModData) {
       ensureIds(oldModData);
       this.migrateMod(oldModData);
@@ -114,7 +122,13 @@ export class ModService {
     effect(() => {
       const newModData = this.mod();
       this.settingsService.createSettingsForMod(newModData.meta.id);
-      this.localStorage.store('mod', newModData);
+      // not debounced: an IndexedDB write started during unload does not commit
+      storeMod(newModData)
+        .then(() => this.localStorage.clear('mod'))
+        .catch((e) => {
+          console.error(e);
+          this.localStorage.store('mod', newModData);
+        });
 
       (window as any).modTitle = newModData.meta.name;
     });
