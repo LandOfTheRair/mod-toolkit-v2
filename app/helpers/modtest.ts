@@ -13,7 +13,19 @@ process.on('exit', () => {
   killMod();
 });
 
-export function testMod(sendToUI: SendToUI, modData: any) {
+// kill() only sends the signal; the port and the dbpath lock stay held until exit
+function stopProcess(proc: childProcess.ChildProcess): Promise<void> {
+  if (proc.exitCode !== null || proc.signalCode !== null) {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve) => {
+    proc.once('exit', () => resolve());
+    if (!proc.kill()) resolve();
+  });
+}
+
+export async function testMod(sendToUI: SendToUI, modData: any) {
   const { mod, openClient, map, settings, databaseOverrideURL } = modData;
 
   // check mongodb install
@@ -95,7 +107,7 @@ MODS_TO_LOAD=mod
     try {
       modTestLog(`Stopping old MongoDB...`);
       sendToUI('notify', { type: 'info', text: 'Stopping old MongoDB...' });
-      mongoProcess.kill();
+      await stopProcess(mongoProcess);
     } catch (e) {
       modTestError(e);
     }
@@ -130,7 +142,7 @@ MODS_TO_LOAD=mod
     try {
       modTestLog(`Stopping old Rair Server...`);
       sendToUI('notify', { type: 'info', text: 'Stopping old Rair Server...' });
-      lotrProcess.kill();
+      await stopProcess(lotrProcess);
     } catch (e) {
       modTestError(e);
     }
