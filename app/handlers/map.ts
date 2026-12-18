@@ -90,89 +90,83 @@ export function editMap(mapName: string, map: any) {
   );
 }
 
+// one unreadable or malformed map must not stop the others from updating
+function updateEachCustomMap(update: (json: any, file: string) => boolean) {
+  const dir = `${baseUrl}/resources/maps/src/content/maps/custom`;
+
+  fs.readdirSync(dir).forEach((file) => {
+    if (!file.endsWith('.json') || file.includes('.bak')) return;
+
+    const path = `${dir}/${file}`;
+    try {
+      const json = fs.readJSONSync(path);
+      if (update(json, file)) fs.writeJSONSync(path, json);
+    } catch (e) {
+      mainError(e);
+    }
+  });
+}
+
 export function editMapObjects(
   oldValue: string,
   newValue: string,
   layer: number,
   propName: string,
 ) {
-  fs.readdirSync(`${baseUrl}/resources/maps/src/content/maps/custom`).forEach(
-    (file) => {
-      if (file.includes('.bak')) return;
+  updateEachCustomMap((json, file) => {
+    let didWrite = false;
 
-      const path = `${baseUrl}/resources/maps/src/content/maps/custom/${file}`;
-      const json = fs.readJSONSync(path);
+    json.layers?.[layer]?.objects?.forEach((object: any) => {
+      if (object.properties?.[propName] !== oldValue) return;
 
-      let didWrite = false;
+      mainLog(
+        `[Propagate MapObject] Updated map object @ ${object.x / 64},${
+          object.y / 64 - 1
+        } "${oldValue}" in map "${file}": ${oldValue} -> ${newValue}`,
+      );
 
-      json.layers?.[layer].objects.forEach((object: any) => {
-        if (object.properties?.[propName] !== oldValue) return;
+      object.properties[propName] = newValue;
+      didWrite = true;
+    });
 
-        mainLog(
-          `[Propagate MapObject] Updated map object @ ${object.x / 64},${
-            object.y / 64 - 1
-          } "${oldValue}" in map "${file}": ${oldValue} -> ${newValue}`,
-        );
-
-        object.properties[propName] = newValue;
-        didWrite = true;
-      });
-
-      if (didWrite) {
-        fs.writeJSONSync(path, json);
-      }
-    },
-  );
+    return didWrite;
+  });
 }
 
 export function editMapSpawnerNames(oldName: string, newName: string) {
-  fs.readdirSync(`${baseUrl}/resources/maps/src/content/maps/custom`).forEach(
-    (file) => {
-      const path = `${baseUrl}/resources/maps/src/content/maps/custom/${file}`;
-      const json = fs.readJSONSync(path);
+  updateEachCustomMap((json, file) => {
+    let didWrite = false;
 
-      let didWrite = false;
+    json.layers?.[10]?.objects?.forEach((spawner: any) => {
+      if (spawner.properties?.tag !== oldName) return;
 
-      json.layers[10].objects.forEach((spawner: any) => {
-        if (spawner.properties.tag !== oldName) return;
+      mainLog(
+        `[Propagate Spawner] Updated spawner "${oldName}" in map "${file}": ${oldName} -> ${newName}`,
+      );
 
-        mainLog(
-          `[Propagate Spawner] Updated spawner "${oldName}" in map "${file}": ${oldName} -> ${newName}`,
-        );
+      spawner.properties.tag = newName;
+      didWrite = true;
+    });
 
-        spawner.properties.tag = newName;
-        didWrite = true;
-      });
-
-      if (didWrite) {
-        fs.writeJSONSync(path, json);
-      }
-    },
-  );
+    return didWrite;
+  });
 }
 
 export function editMapCreatureNames(oldName: string, newName: string) {
-  fs.readdirSync(`${baseUrl}/resources/maps/src/content/maps/custom`).forEach(
-    (file) => {
-      const path = `${baseUrl}/resources/maps/src/content/maps/custom/${file}`;
-      const json = fs.readJSONSync(path);
+  updateEachCustomMap((json, file) => {
+    let didWrite = false;
 
-      let didWrite = false;
+    json.layers?.[10]?.objects?.forEach((spawner: any) => {
+      if (spawner.properties?.lairName !== oldName) return;
 
-      json.layers[10].objects.forEach((spawner: any) => {
-        if (spawner.properties?.lairName !== oldName) return;
+      mainLog(
+        `[Propagate NPC] Updated lair name "${oldName}" in map "${file}": ${oldName} -> ${newName}`,
+      );
 
-        mainLog(
-          `[Propagate NPC] Updated lair name "${oldName}" in map "${file}": ${oldName} -> ${newName}`,
-        );
+      spawner.properties.lairName = newName;
+      didWrite = true;
+    });
 
-        spawner.properties.lairName = newName;
-        didWrite = true;
-      });
-
-      if (didWrite) {
-        fs.writeJSONSync(path, json);
-      }
-    },
-  );
+    return didWrite;
+  });
 }
