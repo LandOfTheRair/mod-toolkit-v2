@@ -5,6 +5,9 @@ on:
     tags:
       - "*" # Any pushed tag
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Create Release
@@ -15,17 +18,17 @@ jobs:
       matrix:
         # os: [macos-latest, ubuntu-latest, windows-latest]
         os: [windows-latest]
-        node-version: [20]
+        node-version: [22]
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
 
-      - run: npm install
+      - run: npm ci
 
       - run: npm run lint
 
@@ -33,57 +36,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: little-core-labs/get-git-tag@v3.0.1
-        id: loadTagName
-
       - name: Create Release
-        id: createRelease
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ github.ref }}
+          name: Release ${{ github.ref }}
           draft: false
           prerelease: false
-
-      - name: Upload Portable Zip
-        id: uploadReleaseAsset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.createRelease.outputs.upload_url }}
-          asset_path: "./release/LandOfTheRairModdingTools.zip"
-          asset_name: LandOfTheRairModdingTools.zip
-          asset_content_type: application/zip
-
-      - name: Upload EXE
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.createRelease.outputs.upload_url }}
-          asset_path: "./release/LandOfTheRairModdingTools.exe"
-          asset_name: LandOfTheRairModdingTools.exe
-          asset_content_type: application/vnd.microsoft.portable-executable
-
-      - name: Upload YML
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.createRelease.outputs.upload_url }}
-          asset_path: "./release/latest.yml"
-          asset_name: latest.yml
-          asset_content_type: text/yaml
-
-      - name: Upload Blockmap
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.createRelease.outputs.upload_url }}
-          asset_path: "./release/LandOfTheRairModdingTools.exe.blockmap"
-          asset_name: LandOfTheRairModdingTools.exe.blockmap
-          asset_content_type: application/octet-stream
+          fail_on_unmatched_files: true
+          files: |
+            release/LandOfTheRairModdingTools.zip
+            release/LandOfTheRairModdingTools.exe
+            release/latest.yml
+            release/LandOfTheRairModdingTools.exe.blockmap

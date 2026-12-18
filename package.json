@@ -24,8 +24,6 @@
     "electron:serve": "wait-on tcp:4200 && npm run electron:serve-tsc && electron . --serve",
     "electron:local": "npm run build:prod && electron .",
     "electron:build": "npm run build:prod && electron-builder build --publish=never",
-    "test": "ng test --watch=false",
-    "test:watch": "ng test",
     "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md",
     "lint": "ng lint",
     "bump:patch": "npm version patch -m \"Release Patch %s\" && npm run syncversion",
@@ -115,9 +113,9 @@
     "wait-on": "7.2.0"
   },
   "engines": {
-    "node": ">= 16.14.0 || >= 18.10.0"
+    "node": ">= 22"
   },
   "browserslist": [
-    "chrome 114"
+    "chrome 140"
   ]
 }
