@@ -385,7 +385,7 @@ export class ModService {
       });
     });
 
-    this.mod.set(mod);
+    this.updateMod(mod);
   }
 
   // quest functions
@@ -403,7 +403,7 @@ export class ModService {
       item.requirements.quest = newName;
     });
 
-    this.mod.set(mod);
+    this.updateMod(mod);
   }
 
   public isItemUsedInMod(itemName: string): boolean {
@@ -655,7 +655,7 @@ export class ModService {
       });
     });
 
-    this.mod.set(mod);
+    this.updateMod(mod);
   }
 
   public findItemByName(itemName: string): IItemDefinition | undefined {
