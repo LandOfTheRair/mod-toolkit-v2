@@ -31,6 +31,9 @@ contextBridge.exposeInMainWorld("api", {
   },
 
   receive: (event, func) => {
+    // one handler per event; registering again replaces the old one
+    ipcRenderer.removeAllListeners(event);
+
     // cache functions
     functions[event] = func;
 

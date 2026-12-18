@@ -25,6 +25,8 @@ const sendToUI: SendToUI = (d: string, i?: any) => {
   win?.webContents.send(d, i);
 };
 
+let isIPCSetUp = false;
+
 const handleSetup = async () => {
   // check for and load resources if they're not present
   sendToUI('version', require('./package.json').version);
@@ -47,6 +49,10 @@ const handleSetup = async () => {
   }
 
   sendToUI('ready');
+
+  // macOS re-runs this for every new window; the handlers below are app-wide
+  if (isIPCSetUp) return;
+  isIPCSetUp = true;
 
   // watch IPC stuff
   ipcMain.on('READY_CHECK', async () => {
