@@ -133,25 +133,6 @@ export function editMapObjects(
   });
 }
 
-export function editMapSpawnerNames(oldName: string, newName: string) {
-  updateEachCustomMap((json, file) => {
-    let didWrite = false;
-
-    json.layers?.[10]?.objects?.forEach((spawner: any) => {
-      if (spawner.properties?.tag !== oldName) return;
-
-      mainLog(
-        `[Propagate Spawner] Updated spawner "${oldName}" in map "${file}": ${oldName} -> ${newName}`,
-      );
-
-      spawner.properties.tag = newName;
-      didWrite = true;
-    });
-
-    return didWrite;
-  });
-}
-
 export function editMapCreatureNames(oldName: string, newName: string) {
   updateEachCustomMap((json, file) => {
     let didWrite = false;

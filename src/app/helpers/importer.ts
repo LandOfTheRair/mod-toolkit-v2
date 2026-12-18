@@ -6,9 +6,3 @@ export function importMod(mod: IModKit): IModKit {
 
   return mod;
 }
-
-export function importExportedMod(mod: IModKit): IModKit {
-  ensureIds(mod);
-
-  return mod;
-}

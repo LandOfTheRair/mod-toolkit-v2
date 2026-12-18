@@ -27,8 +27,6 @@ const sendToUI: SendToUI = (d: string, i?: any) => {
 
 const handleSetup = async () => {
   // check for and load resources if they're not present
-  let isReady = false;
-
   sendToUI('version', require('./package.json').version);
   sendToUI('baseurl', baseUrl);
 
@@ -46,16 +44,12 @@ const handleSetup = async () => {
         ? 'Spritesheets and game data have been installed.'
         : 'Some resources failed to install. They will be retried on next launch.',
     });
-    sendToUI('ready');
-    isReady = true;
-  } else {
-    sendToUI('ready');
-    isReady = true;
   }
+
+  sendToUI('ready');
 
   // watch IPC stuff
   ipcMain.on('READY_CHECK', async () => {
-    if (!isReady) return;
     sendToUI('ready');
   });
 

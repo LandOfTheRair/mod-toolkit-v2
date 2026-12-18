@@ -82,39 +82,6 @@ export async function updateResources(sendToUI: SendToUI): Promise<boolean> {
     }
   };
 
-  const json = async () => {
-    const jsons: string[] = [];
-
-    for await (let json of jsons) {
-      sendToUI('notify', {
-        type: 'info',
-        text: `Downloading content "${json}"...`,
-      });
-
-      try {
-        const templateUrl = `https://play.rair.land/assets/content/_output/${json}.json`;
-        const templateBuffer = await fetchBuffer(templateUrl);
-
-        await fs.writeFile(
-          `${baseUrl}/resources/json/${json}.json`,
-          templateBuffer,
-        );
-
-        sendToUI('notify', {
-          type: 'success',
-          text: `Downloaded content "${json}"!`,
-        });
-      } catch (e) {
-        mainError(e);
-        sendToUI('notify', {
-          type: 'error',
-          text: `Error downloading "${json}": ${e}`,
-        });
-        failed = true;
-      }
-    }
-  };
-
   const template = async () => {
     sendToUI('notify', {
       type: 'info',
@@ -228,14 +195,13 @@ export async function updateResources(sendToUI: SendToUI): Promise<boolean> {
       mainError(e);
       sendToUI('notify', {
         type: 'error',
-        text: `Error downloading "${json}": ${e}`,
+        text: `Error downloading meta: ${e}`,
       });
       failed = true;
     }
   };
 
   await sheets();
-  await json();
   await template();
   await tiled();
   await assets();
