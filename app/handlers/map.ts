@@ -1,7 +1,7 @@
 import * as childProcess from 'child_process';
 import * as fs from 'fs-extra';
 import { baseUrl } from '../helpers';
-import { mainLog } from '../helpers/logging';
+import { mainError, mainLog } from '../helpers/logging';
 
 export const fixTiledMapPaths = (map: any) => {
   map.tilesets.forEach((tileset: any) => {
@@ -80,7 +80,14 @@ export function editMap(mapName: string, map: any) {
   fixTiledMapPaths(map);
   fs.writeJSONSync(path, map);
 
-  childProcess.exec(`${baseUrl}/resources/Tiled/tiled.exe "${path}"`);
+  // execFile passes args without a shell, so spaces in the appData path are safe
+  childProcess.execFile(
+    `${baseUrl}/resources/Tiled/tiled.exe`,
+    [path],
+    (err) => {
+      if (err) mainError(err);
+    },
+  );
 }
 
 export function editMapObjects(
