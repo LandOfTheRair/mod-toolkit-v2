@@ -76,11 +76,13 @@ export function setupIPC(sendToUI: SendToUI) {
   ipcMain.on('UPDATE_RESOURCES', async () => {
     try {
       sendToUI('notify', { type: 'info', text: 'Updating resources...' });
-      await handlers.updateResources(sendToUI);
+      const updated = await handlers.updateResources(sendToUI);
       watchMaps(sendToUI);
       sendToUI('notify', {
-        type: 'success',
-        text: 'Spritesheets and game data have been updated.',
+        type: updated ? 'success' : 'error',
+        text: updated
+          ? 'Spritesheets and game data have been updated.'
+          : 'Some resources failed to update. They will be retried on next launch.',
       });
       sendToUI('resourcedone');
     } catch (e: any) {

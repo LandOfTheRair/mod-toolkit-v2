@@ -8,15 +8,22 @@ import { SendToUI } from '../types';
 
 let isUpdating = false;
 
-export async function updateResources(sendToUI: SendToUI) {
+async function fetchBuffer(url: string) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+export async function updateResources(sendToUI: SendToUI): Promise<boolean> {
   mainLog('Updating resources...');
 
   if (isUpdating) {
     mainError(new Error('Currently updating, please wait.'));
-    return;
+    return false;
   }
 
   isUpdating = true;
+  let failed = false;
 
   if (fs.existsSync(`${baseUrl}/resources/.loaded`)) {
     mainLog('Removing previous loaded indicator...');
@@ -48,8 +55,7 @@ export async function updateResources(sendToUI: SendToUI) {
 
       try {
         const url = `https://play.rair.land/assets/spritesheets/${sheet}.png`;
-        const res = await fetch(url);
-        const buffer = Buffer.from(await res.arrayBuffer());
+        const buffer = await fetchBuffer(url);
 
         await fs.writeFile(
           `${baseUrl}/resources/maps/src/content/__assets/spritesheets/${sheet}.png`,
@@ -71,7 +77,7 @@ export async function updateResources(sendToUI: SendToUI) {
           type: 'error',
           text: `Error downloading "${sheet}": ${e}`,
         });
-        isUpdating = false;
+        failed = true;
       }
     }
   };
@@ -87,8 +93,7 @@ export async function updateResources(sendToUI: SendToUI) {
 
       try {
         const templateUrl = `https://play.rair.land/assets/content/_output/${json}.json`;
-        const templateRes = await fetch(templateUrl);
-        const templateBuffer = Buffer.from(await templateRes.arrayBuffer());
+        const templateBuffer = await fetchBuffer(templateUrl);
 
         await fs.writeFile(
           `${baseUrl}/resources/json/${json}.json`,
@@ -105,7 +110,7 @@ export async function updateResources(sendToUI: SendToUI) {
           type: 'error',
           text: `Error downloading "${json}": ${e}`,
         });
-        isUpdating = false;
+        failed = true;
       }
     }
   };
@@ -118,8 +123,7 @@ export async function updateResources(sendToUI: SendToUI) {
 
     try {
       const templateUrl = 'https://server.rair.land/editor/map?map=Template';
-      const templateRes = await fetch(templateUrl);
-      const templateBuffer = Buffer.from(await templateRes.arrayBuffer());
+      const templateBuffer = await fetchBuffer(templateUrl);
 
       await fs.writeFile(
         `${baseUrl}/resources/maps/src/content/maps/custom/Template.json`,
@@ -136,7 +140,7 @@ export async function updateResources(sendToUI: SendToUI) {
         type: 'error',
         text: `Error downloading Template: ${e}`,
       });
-      isUpdating = false;
+      failed = true;
     }
   };
 
@@ -145,8 +149,7 @@ export async function updateResources(sendToUI: SendToUI) {
 
     try {
       const tiledUrl = 'https://rair.land/Tiled.zip';
-      const tiledRes = await fetch(tiledUrl);
-      const tiledBuffer = Buffer.from(await tiledRes.arrayBuffer());
+      const tiledBuffer = await fetchBuffer(tiledUrl);
       await fs.writeFile(`${baseUrl}/resources/Tiled.zip`, tiledBuffer);
 
       const adm = new admZip(`${baseUrl}/resources/Tiled.zip`);
@@ -164,13 +167,22 @@ export async function updateResources(sendToUI: SendToUI) {
         type: 'error',
         text: `Error downloading Tiled: ${e}`,
       });
-      isUpdating = false;
+      failed = true;
     }
   };
 
   const assets = async () => {
     sendToUI('notify', { type: 'info', text: 'Downloading assets...' });
-    dlgit('LandOfTheRair/Assets', `${baseUrl}/resources/assets`, async () => {
+
+    try {
+      await new Promise<void>((resolve, reject) =>
+        dlgit(
+          'LandOfTheRair/Assets',
+          `${baseUrl}/resources/assets`,
+          (err: any) => (err ? reject(err) : resolve()),
+        ),
+      );
+
       const allSfx = fs
         .readdirSync(`${baseUrl}/resources/assets/sfx`)
         .map((f) => f.split('.mp3')[0]);
@@ -189,7 +201,14 @@ export async function updateResources(sendToUI: SendToUI) {
         type: 'success',
         text: `Downloaded core assets!`,
       });
-    });
+    } catch (e) {
+      mainError(e);
+      sendToUI('notify', {
+        type: 'error',
+        text: `Error downloading assets: ${e}`,
+      });
+      failed = true;
+    }
   };
 
   const meta = async () => {
@@ -197,8 +216,7 @@ export async function updateResources(sendToUI: SendToUI) {
 
     try {
       const templateUrl = `https://play.rair.land/assets/generated/modkit-meta.json`;
-      const templateRes = await fetch(templateUrl);
-      const templateBuffer = Buffer.from(await templateRes.arrayBuffer());
+      const templateBuffer = await fetchBuffer(templateUrl);
 
       await fs.writeFile(`${baseUrl}/resources/json/meta.json`, templateBuffer);
 
@@ -212,7 +230,7 @@ export async function updateResources(sendToUI: SendToUI) {
         type: 'error',
         text: `Error downloading "${json}": ${e}`,
       });
-      isUpdating = false;
+      failed = true;
     }
   };
 
@@ -223,7 +241,9 @@ export async function updateResources(sendToUI: SendToUI) {
   await assets();
   await meta();
 
-  fs.writeFileSync(`${baseUrl}/resources/.loaded`, '');
+  // without the marker, the next launch retries the download
+  if (!failed) fs.writeFileSync(`${baseUrl}/resources/.loaded`, '');
 
   isUpdating = false;
+  return !failed;
 }

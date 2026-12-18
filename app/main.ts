@@ -38,11 +38,13 @@ const handleSetup = async () => {
       type: 'info',
       text: 'Loading resources for first time launch...',
     });
-    await handlers.updateResources(sendToUI);
+    const installed = await handlers.updateResources(sendToUI);
     watchMaps(sendToUI);
     sendToUI('notify', {
-      type: 'success',
-      text: 'Spritesheets and game data have been installed.',
+      type: installed ? 'success' : 'error',
+      text: installed
+        ? 'Spritesheets and game data have been installed.'
+        : 'Some resources failed to install. They will be retried on next launch.',
     });
     sendToUI('ready');
     isReady = true;
