@@ -99,12 +99,26 @@ export async function validationMessagesForMod(
   ];
 
   const validationContainer: ValidationMessageGroup[] = [];
+  const crashes: ValidationMessageGroup = {
+    header: 'Validator Crashes',
+    messages: [],
+  };
 
   for (const job of validationQueue) {
-    validationContainer.push(...job().flat());
+    // one throwing validator must not hide the results of the rest
+    try {
+      validationContainer.push(...job().flat());
+    } catch (e) {
+      crashes.messages.push({
+        type: 'error',
+        message: `A validator could not finish: ${e instanceof Error ? e.message : String(e)}`,
+      });
+    }
 
     await scheduler.yield();
   }
+
+  if (crashes.messages.length > 0) validationContainer.push(crashes);
 
   validationContainer.forEach((v) => {
     v.messages = sortBy(v.messages, 'message');

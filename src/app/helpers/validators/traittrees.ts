@@ -91,6 +91,14 @@ export function validateTraitTreeData(
 
     tree.data.treeOrder.forEach((treeName) => {
       const treeData = tree.data.trees[treeName];
+      if (!treeData) {
+        itemValidations.messages.push({
+          type: 'error',
+          message: `Tree ${treeName} is in the tree order for ${tree.name} but has no data.`,
+        });
+        return;
+      }
+
       treeData.tree.forEach((row) => {
         if (row.traits.length < 5) {
           itemValidations.messages.push({
