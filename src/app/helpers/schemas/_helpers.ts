@@ -5,6 +5,7 @@ import {
   isBoolean,
   isNull,
   isNumber,
+  isPlainObject,
   isString,
   isUndefined,
   uniq,
@@ -331,6 +332,29 @@ export function isRandomNumber(num: any) {
   );
 }
 
+// only objects the schema lists children for can be checked for stray keys
+function unknownNestedProps(obj: unknown, schema: Schema): string[] {
+  const props = schema.map((x) => x[0]);
+  const parents = uniq(
+    props
+      .filter((prop) => prop.includes('.'))
+      .map((prop) => prop.slice(0, prop.lastIndexOf('.'))),
+  );
+
+  return parents.flatMap((parent) => {
+    const value: unknown = get(obj, parent);
+    if (!isPlainObject(value)) return [];
+
+    const knownKeys = props
+      .filter((prop) => prop.startsWith(`${parent}.`))
+      .map((prop) => prop.slice(parent.length + 1).split('.')[0]);
+
+    return difference(Object.keys(value as object), knownKeys).map(
+      (key) => `${parent}.${key}`,
+    );
+  });
+}
+
 export function validateSchema<T extends HasIdentification>(
   label: string,
   obj: T,
@@ -364,7 +388,10 @@ export function validateSchema<T extends HasIdentification>(
     (x) => !['_id'].includes(x),
   );
 
-  const diff = difference(baseObjProps, basePropsSchema);
+  const diff = [
+    ...difference(baseObjProps, basePropsSchema),
+    ...unknownNestedProps(obj, schema),
+  ];
   if (diff.length > 0) {
     errors.push(
       `Properties ${diff.join(',')} are in '${label}' but not in schema.`,

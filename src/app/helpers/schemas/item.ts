@@ -51,6 +51,9 @@ export const itemSchema: Schema = [
   ['requirements.baseClass', false, isString],
   ['requirements.quest', false, isString],
   ['requirements.level', false, isInteger],
+  ['requirements.skill', false, isObject],
+  ['requirements.skill.name', false, isSkill],
+  ['requirements.skill.level', false, isInteger],
 
   ['equipEffect', false, isEffect],
   ['equipEffect.name', false, isString],
@@ -72,6 +75,7 @@ export const itemSchema: Schema = [
   ['useEffect.duration', false, isInteger],
   ['useEffect.uses', false, isInteger],
   ['useEffect.range', false, isIntegerBetween(0, 5)],
+  ['useEffect.extra', false, isObject],
 
   ['trapEffect', false, isEffect],
   ['trapEffect.name', false, isString],
@@ -80,10 +84,12 @@ export const itemSchema: Schema = [
   ['trapEffect.uses', false, isInteger],
   ['trapEffect.isPositive', false, isBoolean],
   ['trapEffect.range', false, isIntegerBetween(0, 5)],
+  ['trapEffect.extra', false, isObject],
 
   ['breakEffect', false, isEffect],
   ['breakEffect.name', false, isString],
   ['breakEffect.potency', false, isInteger],
+  ['breakEffect.duration', false, isInteger],
 
   [
     'encrustGive',
@@ -120,6 +126,7 @@ export const itemSchema: Schema = [
   ['succorInfo.map', false, isString],
   ['succorInfo.x', false, isInteger],
   ['succorInfo.y', false, isInteger],
+  ['succorInfo.z', false, isInteger],
 
   ['trait', false, isTrait],
   ['trait.name', false, isString],
@@ -140,6 +147,8 @@ export const itemSchema: Schema = [
 
   ['levelup', false, isObject],
   ['levelup.currentLevel', false, isNumber],
+  ['levelup.maxLevel', false, isNumber],
+  ['levelup.goldCostPerLevel', false, isNumber],
   ['levelup.xpPerLevel', false, isNumber],
   ['levelup.xpScalarPerLevel', false, isNumber],
   ['levelup.statsPerLevel', false, isObject],

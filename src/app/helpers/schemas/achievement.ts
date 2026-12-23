@@ -33,6 +33,6 @@ export const achievementSchema: Schema = [
   ['requirements.skill.level', false, isNumber],
 
   ['requirements.tradeskill', true, isObject],
-  ['requirements.tradeskill.skill', false, isTradeskill],
+  ['requirements.tradeskill.tradeskill', false, isTradeskill],
   ['requirements.tradeskill.level', false, isNumber],
 ];

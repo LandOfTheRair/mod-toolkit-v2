@@ -55,7 +55,8 @@ export const stemSchema: Schema = [
   ['spell.spellMeta.extraAttackTrait', false, isString],
   ['spell.spellMeta.linkedEffectName', false, isString],
   ['spell.spellMeta.linkedEffectScaleDuration', false, isNumber],
-  ['spell.spellMeta.linkedEffectScaleState', false, isStat],
+  ['spell.spellMeta.linkedEffectScaleStat', false, isStat],
+  ['spell.spellMeta.linkedEffectDefaultDuration', false, isNumber],
   ['spell.spellMeta.noHostileTarget', false, isBoolean],
   ['spell.spellMeta.casterMessage', false, isString],
   ['spell.spellMeta.casterAttackMessage', false, isString],
@@ -68,6 +69,7 @@ export const stemSchema: Schema = [
   ['spell.spellMeta.range', false, isNumber],
   ['spell.spellMeta.resistLowerTrait', false, isString],
   ['spell.spellMeta.useSkillAsPotency', false, isBoolean],
+  ['spell.spellMeta.useDurationAsCharges', false, isBoolean],
   ['spell.spellMeta.fizzledBy', false, isArrayOf(isString)],
 
   ['trait', false, isObject],
@@ -108,6 +110,8 @@ export const stemSchema: Schema = [
   ['effect.effect.extra.persistThroughDeath', false, isBoolean],
   ['effect.effect.extra.canOverlapUniqueIfEquipped', false, isBoolean],
   ['effect.effect.extra.charges', false, isNumber],
+  ['effect.effect.extra.spriteChange', false, isNumber],
+  ['effect.effect.extra.hidden', false, isBoolean],
   [
     'effect.effect.extra.statChanges',
     false,
