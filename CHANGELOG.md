@@ -1,7 +1,16 @@
+## <small>1.11.2 (2026-12-23)</small>
+
+* fix validator crashes ([828f433](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/828f433))
+* improve mod validations ([fb251c6](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/fb251c6))
+
+
+
 ## <small>1.11.1 (2026-12-18)</small>
 
 * add missing modules ([8245b8a](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/8245b8a))
 * fix modules ([26298f1](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/26298f1))
+* Release Patch 1.11.1 ([ec89ed2](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/ec89ed2))
+* Sync version ([e6d64ec](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/e6d64ec))
 
 
 
