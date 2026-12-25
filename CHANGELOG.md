@@ -1,7 +1,15 @@
+## <small>1.11.3 (2026-12-25)</small>
+
+* add support for map scripts ([038eea6](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/038eea6))
+
+
+
 ## <small>1.11.2 (2026-12-23)</small>
 
 * fix validator crashes ([828f433](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/828f433))
 * improve mod validations ([fb251c6](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/fb251c6))
+* Release Patch 1.11.2 ([4c030eb](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/4c030eb))
+* Sync version ([316c236](https://github.com/LandOfTheRair/mod-toolkit-v2/commit/316c236))
 
 
 
