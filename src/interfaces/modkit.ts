@@ -4,6 +4,7 @@ import { IDroptable } from './droptable';
 import { IDynamicEventMeta } from './dynamicevent';
 import { IItemDefinition } from './item';
 import { IEditorMap } from './map';
+import { IMapScriptData } from './mapscript';
 import { INPCDefinition } from './npc';
 import { INPCScript } from './npcscript';
 import { IQuest } from './quest';
@@ -48,4 +49,5 @@ export interface IModKit {
   traitTrees: ITraitTree[];
   achievements: IAchievement[];
   events: IDynamicEventMeta[];
+  mapScripts: IMapScriptData[];
 }

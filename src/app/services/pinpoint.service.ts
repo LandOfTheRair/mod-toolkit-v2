@@ -6,6 +6,7 @@ import {
   extractAllItemsFromBehavior,
   extractAllItemsFromDialog,
 } from '../helpers/data';
+import { mapScriptItems } from '../helpers/mapscript';
 import { ModService } from './mod.service';
 
 interface ItemDropDescriptor {
@@ -26,6 +27,7 @@ interface ItemUseDescriptor {
   npcScriptName?: string;
   droptableName?: string;
   mapAndObjectName?: string;
+  mapScriptName?: string;
 
   extraDescription?: string;
 }
@@ -454,6 +456,13 @@ export class PinpointService {
       extraDescription: 'DROPTABLE',
     }));
 
+    const mapScriptDescs: ItemUseDescriptor[] = mod.mapScripts
+      .filter((script) => mapScriptItems(script).includes(item))
+      .map((script) => ({
+        mapScriptName: script.name,
+        extraDescription: 'CHEST',
+      }));
+
     return [
       ...containingItemDescs,
       ...recipeDescs,
@@ -465,6 +474,7 @@ export class PinpointService {
       ...droptableDescs,
       ...heldDescs,
       ...peddleDescs,
+      ...mapScriptDescs,
     ] as ItemUseDescriptor[];
   }
 

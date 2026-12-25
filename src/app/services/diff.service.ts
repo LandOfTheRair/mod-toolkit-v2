@@ -57,6 +57,7 @@ export class DiffService {
       dialogs: [],
       drops: [],
       events: [],
+      mapScripts: [],
       npcs: [],
       quests: [],
       recipes: [],

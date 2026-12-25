@@ -87,9 +87,10 @@ export class ElectronService {
     const basegamecontent = await fetch(
       'https://play.rair.land/assets/content/_output/simplemods/BaseGameContent.rairmod.json',
     );
-    const contentJson = await basegamecontent.json();
+    const contentJson = (await basegamecontent.json()) as IModKit;
 
-    this.modService.updateMod(contentJson as IModKit);
+    this.modService.migrateMod(contentJson);
+    this.modService.updateMod(contentJson);
   }
 
   private async tryLoadingOutsideElectron() {
@@ -179,6 +180,7 @@ export class ElectronService {
     // import the mod raw from the backup.
     window.api.receive('importmod', (mod: IModKit) => {
       const importedMod = importMod(mod.meta._backup as IModKit);
+      this.modService.migrateMod(importedMod);
       this.modService.updateMod(importedMod);
       tryEnsureMaps();
 

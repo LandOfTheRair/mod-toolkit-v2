@@ -29,6 +29,8 @@ import { DroptablesEditorComponent } from '../tabs/droptables/droptables-editor/
 import { DroptablesComponent } from '../tabs/droptables/droptables.component';
 import { EventsEditorComponent } from '../tabs/events/events-editor/events-editor.component';
 import { EventsComponent } from '../tabs/events/events.component';
+import { MapScriptsEditorComponent } from '../tabs/map-scripts/map-scripts-editor/map-scripts-editor.component';
+import { MapScriptsComponent } from '../tabs/map-scripts/map-scripts.component';
 import { ItemsEditorComponent } from '../tabs/items/items-editor/items-editor.component';
 import { ItemsComponent } from '../tabs/items/items.component';
 import { MapsComponent } from '../tabs/maps/maps.component';
@@ -80,6 +82,8 @@ import { HomeComponent } from './home.component';
     DependenciesComponent,
     EventsComponent,
     EventsEditorComponent,
+    MapScriptsComponent,
+    MapScriptsEditorComponent,
     DialogsEditorVisualComponent,
     DialogsEditorVisualNodeEditorComponent,
   ],

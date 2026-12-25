@@ -13,6 +13,7 @@ import {
   ModJSONKey,
 } from '../../interfaces';
 import { id } from '../helpers';
+import { mapScriptItems } from '../helpers/mapscript';
 import {
   applyLoreScrolls,
   applyTraitScrolls,
@@ -50,6 +51,7 @@ export function defaultModKit(): IModKit {
     traitTrees: [],
     achievements: [],
     events: [],
+    mapScripts: [],
   };
 }
 
@@ -516,6 +518,12 @@ export class ModService {
       });
     });
 
+    mod.mapScripts.forEach((script) => {
+      if (mapScriptItems(script).includes(itemName)) {
+        used = true;
+      }
+    });
+
     return used;
   }
 
@@ -666,6 +674,22 @@ export class ModService {
         );
 
         ing.display = newName;
+      });
+    });
+
+    mod.mapScripts.forEach((script) => {
+      script.chests.forEach((chest) => {
+        [chest.items, chest.randomItems?.choices ?? []].forEach((list) =>
+          list.forEach((item, i) => {
+            if (item !== oldName) return;
+
+            console.info(
+              `[Propagate Item] Updated map script "${script.name}" chest "${chest.interactable}": ${oldName} -> ${newName}`,
+            );
+
+            list[i] = newName;
+          }),
+        );
       });
     });
 

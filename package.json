@@ -119,5 +119,6 @@
   },
   "browserslist": [
     "chrome 140"
-  ]
+  ],
+  "allowScripts": {}
 }

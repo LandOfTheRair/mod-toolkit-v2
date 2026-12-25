@@ -23,6 +23,7 @@ export function formatMod(modData: IModKit, shouldBackup: boolean): IModKit {
     traitTrees: modData.traitTrees,
     achievements: modData.achievements,
     events: modData.events,
+    mapScripts: modData.mapScripts,
   };
 
   return exported;

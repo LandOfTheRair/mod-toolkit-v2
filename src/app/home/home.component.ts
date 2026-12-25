@@ -119,6 +119,10 @@ export class HomeComponent implements OnInit {
       name: 'Events',
       count: computed(() => this.modService.mod().events.length),
     },
+    {
+      name: 'Map Scripts',
+      count: computed(() => this.modService.mod().mapScripts.length),
+    },
   ];
 
   constructor() {}

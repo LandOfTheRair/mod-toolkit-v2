@@ -142,6 +142,10 @@
                 <span class="ml-1">SCRIPT: {{ entry.npcScriptName }}</span>
               }
 
+              @if (entry.mapScriptName) {
+                <span class="ml-1">MAPSCRIPT: {{ entry.mapScriptName }}</span>
+              }
+
               @if (entry.mapAndObjectName) {
                 <span class="ml-1">
                   MAPOBJECT: {{ entry.mapAndObjectName }}

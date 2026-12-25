@@ -1,0 +1,339 @@
+@let editingData = editing();
+
+<div role="tablist" class="tabs tabs-boxed rounded-none mb-3">
+  <div class="tab flex flex-row justify-end">
+    <button
+      class="btn-sm btn btn-warning mr-3"
+      [class.btn-disabled]="isSaving()"
+      (click)="doBack()"
+    >
+      Go Back
+    </button>
+    <button
+      class="btn-sm btn btn-secondary"
+      (click)="doSave()"
+      [class.btn-disabled]="!electronService.isInElectron() || !canSave()"
+    >
+      Save
+    </button>
+  </div>
+</div>
+
+<div class="flex flex-row gap-2">
+  <div class="form-column">
+    <div class="form-row">
+      <app-input-floating-label>Name</app-input-floating-label>
+      <input
+        [(ngModel)]="editingData.name"
+        (ngModelChange)="update('name', $event)"
+        type="text"
+        autoTrim
+        placeholder="Enter name (the map's script property)..."
+        class="form-input"
+        [class.has-error]="!satisfiesUnique()"
+      />
+    </div>
+
+    <div class="form-row split">
+      <div class="form-column">
+        <div class="form-row">
+          <app-input-floating-label>Dark Tile X</app-input-floating-label>
+          <input
+            [ngModel]="darkX()"
+            (ngModelChange)="darkX.set($event)"
+            min="0"
+            type="number"
+            class="form-input"
+          />
+        </div>
+      </div>
+
+      <div class="form-column">
+        <div class="form-row">
+          <app-input-floating-label>Dark Tile Y</app-input-floating-label>
+          <input
+            [ngModel]="darkY()"
+            (ngModelChange)="darkY.set($event)"
+            min="0"
+            type="number"
+            class="form-input"
+          />
+        </div>
+      </div>
+
+      <div class="form-column button-column">
+        <div class="form-row w-full flex justify-end">
+          <button class="btn btn-accent btn-sm" (click)="addDarkness()">
+            <ng-icon name="heroPlus"></ng-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @for (tile of editingData.darkness; track $index) {
+      <div class="form-row split">
+        <div class="form-column">
+          <div class="form-row">Dark at {{ tile.x }}, {{ tile.y }}</div>
+        </div>
+
+        <div class="form-column button-column">
+          <div class="form-row w-full flex justify-end">
+            <button
+              class="ml-1 btn btn-error btn-sm"
+              (click)="removeAt(editingData.darkness, $index)"
+            >
+              <ng-icon name="heroMinus"></ng-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="form-column">
+    <div class="form-row split">
+      <div class="form-column">
+        <div class="form-row">
+          <app-input-item
+            [(item)]="currentItem"
+            label="Item To Add To A Chest"
+          ></app-input-item>
+        </div>
+      </div>
+
+      <div class="form-column button-column">
+        <div class="form-row w-full flex justify-end">
+          <button class="btn btn-accent btn-sm" (click)="addChest()">
+            Add Chest
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @for (chest of editingData.chests; track $index) {
+      <div class="form-row split">
+        <div class="form-column">
+          <div class="form-row">
+            <app-input-floating-label>Chest Name</app-input-floating-label>
+            <input
+              [(ngModel)]="chest.interactable"
+              type="text"
+              autoTrim
+              placeholder="Enter interactable name (Chest 1)..."
+              class="form-input"
+            />
+          </div>
+        </div>
+
+        <div class="form-column">
+          <div class="form-row">
+            <app-input-floating-label>Gold</app-input-floating-label>
+            <input
+              [(ngModel)]="chest.gold"
+              min="0"
+              type="number"
+              placeholder="Enter gold..."
+              class="form-input"
+            />
+          </div>
+        </div>
+
+        <div class="form-column button-column">
+          <div class="form-row w-full flex justify-end">
+            <button
+              class="ml-1 btn btn-error btn-sm"
+              (click)="removeAt(editingData.chests, $index)"
+            >
+              <ng-icon name="heroMinus"></ng-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row w-full flex justify-end gap-1">
+        <button
+          class="btn btn-accent btn-sm"
+          [disabled]="!currentItem()"
+          (click)="addChestItem(chest)"
+        >
+          Add Item
+        </button>
+        <button
+          class="btn btn-accent btn-sm"
+          [disabled]="!currentItem()"
+          (click)="addChestRandomItem(chest)"
+        >
+          Add To Random Pool
+        </button>
+      </div>
+
+      @for (item of chest.items; track $index) {
+        <div class="form-row split">
+          <div class="form-column">
+            <div class="form-row">
+              <app-sprite-with-inline-name
+                [name]="item"
+                type="items"
+              ></app-sprite-with-inline-name>
+            </div>
+          </div>
+
+          <div class="form-column button-column">
+            <div class="form-row w-full flex justify-end">
+              <button
+                class="ml-1 btn btn-error btn-sm"
+                (click)="removeAt(chest.items, $index)"
+              >
+                <ng-icon name="heroMinus"></ng-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (chest.randomItems; as pool) {
+        <div class="form-row">
+          <app-input-floating-label>
+            Random Items Picked From Pool
+          </app-input-floating-label>
+          <input
+            [(ngModel)]="pool.count"
+            min="1"
+            type="number"
+            class="form-input"
+          />
+        </div>
+
+        @for (item of pool.choices; track $index) {
+          <div class="form-row split">
+            <div class="form-column">
+              <div class="form-row">
+                <app-sprite-with-inline-name
+                  [name]="item"
+                  type="items"
+                ></app-sprite-with-inline-name>
+              </div>
+            </div>
+
+            <div class="form-column">
+              <div class="form-row">Random pool</div>
+            </div>
+
+            <div class="form-column button-column">
+              <div class="form-row w-full flex justify-end">
+                <button
+                  class="ml-1 btn btn-error btn-sm"
+                  (click)="removeChestRandomItem(chest, $index)"
+                >
+                  <ng-icon name="heroMinus"></ng-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    }
+  </div>
+
+  <div class="form-column">
+    <div class="form-row w-full flex justify-end">
+      <button class="btn btn-accent btn-sm" (click)="addEvent()">
+        Add Event
+      </button>
+    </div>
+
+    @for (event of editingData.events; track $index) {
+      <div class="form-row split">
+        <div class="form-column">
+          <div class="form-row">
+            <app-input-floating-label>Event</app-input-floating-label>
+            <input
+              [(ngModel)]="event.event"
+              type="text"
+              autoTrim
+              placeholder="Enter event (on:tilename)..."
+              class="form-input"
+            />
+          </div>
+        </div>
+
+        <div class="form-column button-column">
+          <div class="form-row w-full flex justify-end gap-1">
+            <button class="btn btn-accent btn-sm" (click)="addAction(event)">
+              <ng-icon name="heroPlus"></ng-icon>
+            </button>
+            <button
+              class="btn btn-error btn-sm"
+              (click)="removeAt(editingData.events, $index)"
+            >
+              <ng-icon name="heroMinus"></ng-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      @for (action of event.actions; track $index) {
+        <div class="form-row split">
+          <div class="form-column">
+            <div class="form-row">
+              <div class="relative">
+                <ng-select
+                  class="form-control"
+                  [items]="actionTypes"
+                  bindLabel="label"
+                  bindValue="value"
+                  [ngModel]="action.type"
+                  (ngModelChange)="setActionType(action, $event)"
+                  [clearable]="false"
+                  placeholder="Select action..."
+                ></ng-select>
+
+                <app-input-floating-label>Action</app-input-floating-label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-column">
+            <div class="form-row">
+              @if (action.type === 'message') {
+                <app-input-floating-label>Message</app-input-floating-label>
+                <input
+                  [(ngModel)]="action.message"
+                  type="text"
+                  placeholder="Enter message..."
+                  class="form-input"
+                />
+              } @else {
+                <app-input-floating-label>
+                  Doors (comma separated)
+                </app-input-floating-label>
+                <input
+                  [ngModel]="(action.doors ?? []).join(', ')"
+                  (change)="setActionDoors(action, $any($event.target).value)"
+                  type="text"
+                  placeholder="Enter door names..."
+                  class="form-input"
+                />
+              }
+            </div>
+          </div>
+
+          <div class="form-column button-column">
+            <div class="form-row w-full flex justify-end">
+              <button
+                class="ml-1 btn btn-error btn-sm"
+                (click)="removeAt(event.actions, $index)"
+              >
+                <ng-icon name="heroMinus"></ng-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<app-debug-view>
+  {{ editingData | json }}
+</app-debug-view>

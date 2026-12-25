@@ -28,6 +28,7 @@ export class QueryService {
       ...mod.traitTrees.map((c) => ({ type: 'traitTree', data: c })),
       ...mod.achievements.map((c) => ({ type: 'achievement', data: c })),
       ...mod.events.map((c) => ({ type: 'event', data: c })),
+      ...mod.mapScripts.map((c) => ({ type: 'mapScript', data: c })),
     ];
   });
 

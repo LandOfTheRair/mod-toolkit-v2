@@ -10,6 +10,7 @@ import {
 } from '../../../interfaces';
 import { extractAllItemsFromDialog } from '../data';
 import { formatItems } from '../export';
+import { mapScriptItems } from '../mapscript';
 import { itemSchema } from '../schemas';
 import { validateSchema } from '../schemas/_helpers';
 
@@ -145,6 +146,10 @@ export function checkItemUses(
     droptable.drops.forEach((drop) => {
       addItemCount(drop.result);
     });
+  });
+
+  mod.mapScripts.forEach((script) => {
+    mapScriptItems(script).forEach((item) => addItemCount(item));
   });
 
   mod.recipes.forEach((recipe) => {
@@ -325,6 +330,17 @@ export function nonexistentItems(mod: IModKit): ValidationMessageGroup {
         message: `${checkRollable.result} ([droptable] ${
           droptable.mapName || droptable.regionName || 'global drops'
         }) does not exist.`,
+      });
+    });
+  });
+
+  mod.mapScripts.forEach((script) => {
+    mapScriptItems(script).forEach((item) => {
+      if (allItemNames[item]) return;
+
+      itemValidations.messages.push({
+        type: 'error',
+        message: `${item} ([map script] ${script.name}) does not exist.`,
       });
     });
   });
